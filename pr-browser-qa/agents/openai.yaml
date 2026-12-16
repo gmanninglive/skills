@@ -1,0 +1,4 @@
+interface:
+  display_name: "PR Browser QA"
+  short_description: "Seed and run Chrome QA for a PR or stack"
+  default_prompt: "Use $pr-browser-qa on <PR URL or Stack #N>. Build the seeded harness and run it in Chrome."

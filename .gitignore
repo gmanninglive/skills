@@ -1,0 +1,4 @@
+# Per-user data and settings live in ~/.config/agent-skills, never here.
+authors/
+*.local.*
+.DS_Store

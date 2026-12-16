@@ -6,26 +6,33 @@ argument-hint: <PR> [PR...]
 ---
 
 For the following PRs, do an adversarial code review in a sub agent. Run one sub agent per PR, in parallel.
-Each sub agent uses `isolation: "worktree"` and checks out the PR head there. Launch each one in its own
-message so the worktree hooks don't race on `.git/config`, and give each its own `DB_SUFFIX` in `.env`.
+Each sub agent works in its own git worktree with the PR head checked out. Launch each one in its own
+message so worktree hooks don't race on `.git/config`. If the project's agent docs say how to give a worktree
+its own database, follow them.
 
 Raise only the critical or high severity issues, or any medium severity issues that may escalate to high severity.
 
-Every critical or high issue must be proven with a failing spec:
+Every critical or high issue must be proven with a failing test:
 
-- Write a spec against the PR head that fails because of the issue, run it with `bin/rspec`, and confirm
-  the failure is the one claimed (not a setup or factory error).
-- Return the spec path, the spec code and the failure output with the issue.
-- If the issue can't be proven with a failing spec, downgrade it to medium and say why it couldn't be proven.
-- The proof specs are scratch: never commit or push them to the PR branch.
+- Write a test against the PR head that fails because of the issue, run it with the project's test runner,
+  and confirm the failure is the one claimed (not a setup or fixture error).
+- Reach the failing state the way production does: through the entry point a user or job would call (a
+  controller, a policy, a public model method). Don't call internals past their guard, or write records in a
+  state the guards forbid. Before reporting, trace how a user reaches the state and cite the `file:line` of
+  each guard on the way. If a guard blocks it, drop the issue.
+- Return the test path, the test code and the failure output with the issue.
+- If the issue can't be proven with a failing test, downgrade it to medium and say why it couldn't be proven.
+- The proof tests are scratch: never commit or push them to the PR branch.
 
 When suggesting comments, use plain English and write them for a reader who is not a native English speaker.
 
 ## Author files
 
-Each PR author can have a file at `~/.claude/skills/g-review/authors/<github-login>.md`. Look up the author
-with `gh pr view <PR> --json author`, and if their file exists, pass its full contents into that PR's sub agent
-prompt (worktree sub agents can't be relied on to read it themselves).
+Author files live outside this skill, in `$XDG_CONFIG_HOME/agent-skills/g-review/authors/` (default
+`~/.config/agent-skills/g-review/authors/`), one per GitHub login: `<github-login>.md`. Never write them
+inside the skill folder. Look up the author with `gh pr view <PR> --json author`, and if their file exists,
+pass its full contents into that PR's sub agent prompt (worktree sub agents can't be relied on to read it
+themselves).
 
 - Follow its **Context** section as extra review instructions.
 - Check findings against its **Recurring issues**. When one matches, label it "seen N times before" and attach
@@ -34,11 +41,11 @@ prompt (worktree sub agents can't be relied on to read it themselves).
 ## Walkthrough
 
 Once each review is complete, return the results to the main agent. Then we go through each issue for each
-review, one by one. For a recurring issue, propose its recorded resolution and ask me to confirm it; for a new
-issue, ask what to do.
+review, one by one. Before presenting an issue, check its reachability claim against the code yourself. For a
+recurring issue, propose its recorded resolution and ask me to confirm it; for a new issue, ask what to do.
 
-After I decide each issue, update the author's file (create it if missing, with empty Context and Recurring
-issues sections):
+After I decide each issue, update the author's file (create it and its folder if missing, with empty Context
+and Recurring issues sections):
 
 - A recurring issue: add the PR number and date to its **Seen** line. If I chose a different resolution,
   update it.
