@@ -1,4 +1,4 @@
 interface:
   display_name: "PR Browser QA"
-  short_description: "Seed and run Chrome QA for a PR or stack"
-  default_prompt: "Use $pr-browser-qa on <PR URL or Stack #N>. Build the seeded harness and run it in Chrome."
+  short_description: "Run Chrome QA for a PR, stack or integration revision"
+  default_prompt: "Use $pr-browser-qa on <PR, stack or integration revision with base and constituent tips>. Build the seeded harness, run the journeys in Chrome and report functional and visual findings."
